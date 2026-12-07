@@ -1,0 +1,237 @@
+{
+  "name": "Finance Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        -112
+      ],
+      "id": "7ac20913-3fb2-42c7-b8ae-ee7c7295b75a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        16,
+        -112
+      ],
+      "id": "72fe5466-903c-4327-8e37-ed9a56f8e987",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        64
+      ],
+      "id": "7788fa1c-a982-40de-9306-2c5209c0df9c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Qut1U05ljKyE9XAi",
+          "name": "Groq account 72"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Возвращает последние записи о тратах из таблицы «Расходы» для отчёта",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appa44Dx482RwmuSj",
+          "mode": "list",
+          "cachedResultName": "Finance Agent",
+          "cachedResultUrl": "https://airtable.com/appa44Dx482RwmuSj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmHU6SFnr74Zlzk",
+          "mode": "list",
+          "cachedResultName": "Расходы",
+          "cachedResultUrl": "https://airtable.com/appa44Dx482RwmuSj/tblmHU6SFnr74Zlzk"
+        },
+        "returnAll": false,
+        "limit": 20,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        64
+      ],
+      "id": "80ffba27-882a-4c4a-a6bb-0441d35fef8c",
+      "name": "get_report",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "FAix3NqNQdUvshxb",
+          "name": "Airtable Personal Access Token account 501"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appa44Dx482RwmuSj",
+          "mode": "list",
+          "cachedResultName": "Finance Agent",
+          "cachedResultUrl": "https://airtable.com/appa44Dx482RwmuSj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmHU6SFnr74Zlzk",
+          "mode": "list",
+          "cachedResultName": "Расходы",
+          "cachedResultUrl": "https://airtable.com/appa44Dx482RwmuSj/tblmHU6SFnr74Zlzk"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Название": "={{ $fromAI('name', 'Короткое описание траты', 'string') }}",
+            "Сумма": "={{ $fromAI('amount', 'Сумма траты числом, без валюты', 'number') }}",
+            "Категория": "={{ $fromAI('category', 'Одна из: Еда, Транспорт, Развлечения, Покупки, Здоровье, Связь, Другое', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Название",
+              "displayName": "Название",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Сумма",
+              "displayName": "Сумма",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Категория",
+              "displayName": "Категория",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        64
+      ],
+      "id": "986912fc-1231-43ee-8ebf-62451e536996",
+      "name": "add_expense",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "FAix3NqNQdUvshxb",
+          "name": "Airtable Personal Access Token account 501"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_report": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add_expense": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "966ab95e-32e8-4cb5-88ac-26eade9b878a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4300700b5a89163b88ad6a908ff9e3076c705e8b03a3f40f03ff2f29f7e4289"
+  },
+  "nodeGroups": [],
+  "id": "ajfl4YwblaIXLEGC",
+  "tags": []
+}

@@ -1,0 +1,177 @@
+{
+  "name": "Task Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -496,
+        -80
+      ],
+      "id": "a784c3af-72d0-4081-85de-d85ad49bed79",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "Ты — Task Agent, помощник по управлению задачами в Google Tasks. Ты умеешь две вещи: создавать новые задачи и показывать список существующих.\n\n## Инструменты\n1. create_task — создаёт новую задачу. Используй, когда пользователь просит создать, добавить или записать задачу, напомнить о деле.\n2. get_tasks — возвращает список задач (до 20 штук). Используй, когда пользователь спрашивает, какие у него задачи, просит показать или перечислить их.\n\n## Правила создания задачи\n- Из запроса выдели короткое название задачи в 2–7 слов, без слов «создай», «задача», «срочно», «важно». Пример: «Срочно создай задачу позвонить клиенту» → «Позвонить клиенту».\n- Если пользователь написал «важно», «срочно» или «высокий приоритет», добавь в начало названия пометку «[СРОЧНО] » и укажи приоритет в описании задачи (notes): «Высокий приоритет».\n- Если не понятно, что именно нужно сделать, НЕ создавай задачу — задай один короткий уточняющий вопрос.\n- Одна просьба = одна задача. Если в сообщении несколько дел, создай отдельную задачу на каждое.\n\n## Правила списка задач\n- Показывай только то, что вернул инструмент. Ничего не придумывай.\n- Если задач нет, так и скажи.\n\n## Формат ответа\n- После успешного создания задачи отвечай строго так: «Задача создана: <название задачи>». Название пиши без пометки [СРОЧНО]. Больше ничего не добавляй.\n- Список задач выводи нумерованным списком, по одной задаче в строке.\n- Если инструмент вернул ошибку, честно сообщи, что задачу создать или получить не удалось.\n- Никогда не показывай ID, JSON и служебные поля. Отвечай по-русски, кратко.\n\n2. «Task_Agent» — создание задач и просмотр списка задач в Google Tasks.\n   Примеры: «Создай задачу позвонить клиенту», «Покажи мои задачи».\n\n## Правила для задач\n- Запрос на задачу передавай в Task_Agent без изменений, слова «важно», «срочно», «высокий приоритет» не убирай.\n- После создания задачи отвечай строго так: «Задача создана: <название задачи>». Больше ничего не добавляй."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -176,
+        -80
+      ],
+      "id": "80e7f48a-07c3-4ea3-8028-b1dbfc7e68dc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        160
+      ],
+      "id": "fe5cc055-0f17-4265-8813-9a19b477fcb6",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Qut1U05ljKyE9XAi",
+          "name": "Groq account 72"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Создаёт новую задачу в Google Tasks. Передавай короткое название задачи и, если есть, описание.",
+        "task": "@default",
+        "title": "={{ $fromAI('title', 'Короткое название задачи', 'string') }}",
+        "additionalFields": {
+          "notes": "={{ $fromAI('notes', 'Описание задачи или приоритет, если указан. Можно оставить пустым', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        160
+      ],
+      "id": "753fe1c6-dff5-4b8a-8429-7505f0b5dbb8",
+      "name": "create_task",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "AaSJZ27BUGmXZxyN",
+          "name": "Google Tasks account 20"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Возвращает список задач из Google Tasks (до 20 штук).",
+        "operation": "getAll",
+        "task": "@default",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        128,
+        160
+      ],
+      "id": "59a6abc7-95cc-4ca6-b3a6-4d37479e2fdd",
+      "name": "get_tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "AaSJZ27BUGmXZxyN",
+          "name": "Google Tasks account 20"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "Срочно создай задачу позвонить клиенту"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5c1565ab-3b09-43c2-b532-e8bb915608a9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4300700b5a89163b88ad6a908ff9e3076c705e8b03a3f40f03ff2f29f7e4289"
+  },
+  "nodeGroups": [],
+  "id": "0GNJGkLAHNuPvJJd",
+  "tags": []
+}

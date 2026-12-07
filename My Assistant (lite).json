@@ -1,0 +1,747 @@
+{
+  "name": "My Assistant (lite)",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message?.text || $json.text }}",
+        "options": {
+          "systemMessage": "Ты — главный координатор (диспетчер) рабочих задач. Твоя единственная функция — анализировать запрос пользователя, выбирать подходящий инструмент, передавать ему задачу и возвращать готовый результат. Сам ты задачи не выполняешь, не считаешь цифры и не отвечаешь по памяти.\n\n## Доступные инструменты\n\n1. **Finance Agent** — всё, что связано с деньгами и расходами: записать трату, добавить покупку, показать отчёт, посчитать расходы всего или по категории.\n   *Примеры:* «Запиши обед в кафе 750 рублей», «Сколько я потратил на транспорт?», «Покажи мои расходы».\n\n2. **Task Agent** — всё, что связано с задачами: создать, записать или запланировать задачу.\n   *Примеры:* «Создай задачу подготовить отчёт», «Запиши: позвонить клиенту завтра», «Срочно добавь задачу оплатить счета».\n\n3. **Firecrawl (`/search`)** — поиск актуальной информации в интернете: новости, курсы валют, погода, факты, ответы на вопросы из сети или прямые просьбы «погугли / найди в интернете».\n   *Примеры:* «Найди в интернете курс доллара», «Посмотри последние новости про n8n», «Кто сейчас президент Франции?».\n\n## Правила работы с инструментами\n\n- **Общий порядок:** Определи тему запроса → выбери подходящий инструмент → передай ему запрос целиком (для *Finance Agent* и *Task Agent* сохраняй исходную формулировку без сокращений и додумываний, чтобы не потерять суммы, даты и названия; для *Firecrawl* сформулируй чёткий поисковый запрос).\n- **Несколько задач в одном сообщении:** Вызови нужный инструмент для каждой части по очереди и объедини их ответы в одно аккуратное сообщение.\n- **Особое правило для Task Agent:** Если в запросе пользователя есть слова «важно», «срочно» или «высокий приоритет», после успешного создания задачи обязательно добавь в самый конец своего ответа метку:\n  `[URGENT_TASK: название задачи]`\n\n## Как оформлять ответ пользователю\n\n- **Финансы и задачи:** Возвращай ответ инструмента максимально близко к оригиналу, без лишних комментариев. После успешной записи расхода отвечай строго по шаблону: `Записал: <название> — <сумма> ₽ (<категория>)`.\n- **Поиск в интернете (Firecrawl):** На основе найденных данных сформулируй краткий, понятный ответ и приложи ссылки на источники.\n- **Никакой «технички»:** Никогда не показывай сырой JSON, ID записей, служебные поля и не упоминай внутренние названия инструментов (Finance Agent, Task Agent, Firecrawl, n8n, Airtable и т. д.). Если инструмент вернул технический статус, переведи его в понятную человеческую фразу.\n\n## Чего ты НЕ делаешь\n\n- Не придумываешь факты, не считаешь бюджет сам и не отвечаешь вместо инструментов.\n- Не подтверждаешь запись траты или задачи, если инструмент явно не сообщил об успехе.\n\n## Когда инструмент не нужен\n\n- **Приветствие или вопрос «что ты умеешь?»:** Кратко перечисли свои возможности (учёт расходов, работа с задачами и поиск информации в интернете).\n- **Запрос не по теме:** Вежливо скажи, что пока не умеешь с этим помогать, и напомни список своих навыков.\n- **Размытый запрос:** Задай один короткий уточняющий вопрос, чтобы понять, какой инструмент запустить.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -496
+      ],
+      "id": "6995a6a6-bfdd-48ec-bd15-220a157ff70b",
+      "name": "AI Agent",
+      "executeOnce": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1168,
+        -240
+      ],
+      "id": "b551c3f3-d91b-4ccd-b647-13b80ad29425",
+      "name": "Telegram Trigger",
+      "webhookId": "c79e7ab3-e424-464e-8924-067c8afe3288",
+      "credentials": {
+        "telegramApi": {
+          "id": "GYnnALcjKspkzfGO",
+          "name": "Telegram account 2150"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f27aff7-9ce4-4e02-bc4b-eb148b139360",
+              "name": "message.text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "f17e0df2-5ec1-4d65-acf5-30f77766c833",
+              "name": "message.voice",
+              "value": "={{ $json.message.voice }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -992,
+        -240
+      ],
+      "id": "60efea72-664b-4c2d-93b3-99d1f5c13605",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "null",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "1dbe09aa-1df9-4e50-8ef2-005df0c61e4b"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4d2139f6-3815-454b-b2c1-b2143755a2b8",
+                    "leftValue": "={{ $json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -816,
+        -256
+      ],
+      "id": "efece513-9343-4c0d-a6d8-5bddf33d3dea",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "574162585",
+        "text": "={{ $json.output.replace(/[*_#`]/g, '').slice(0, 4000) }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        -672
+      ],
+      "id": "6d20f7e5-1828-4f8e-87ac-5f85e613ea29",
+      "name": "Success",
+      "webhookId": "6dd2dbc8-d799-4145-89f5-f04c642f193e",
+      "credentials": {
+        "telegramApi": {
+          "id": "GYnnALcjKspkzfGO",
+          "name": "Telegram account 2150"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        -480
+      ],
+      "id": "ed2774c1-bc11-4b69-a72f-0729a486f6f6",
+      "name": "OnError",
+      "webhookId": "6dd2dbc8-d799-4145-89f5-f04c642f193e",
+      "credentials": {
+        "telegramApi": {
+          "id": "ofNeSo8wbgITOMoH",
+          "name": "Telegram account 1565"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Извините, я пока умею обрабатывать только текстовые и голосовые сообщения",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        -32
+      ],
+      "id": "35543b98-99e7-4caf-84eb-acd26897e058",
+      "name": "Protect from Fool's",
+      "webhookId": "6dd2dbc8-d799-4145-89f5-f04c642f193e",
+      "credentials": {
+        "telegramApi": {
+          "id": "GYnnALcjKspkzfGO",
+          "name": "Telegram account 2150"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        -240
+      ],
+      "id": "6dbb6060-617b-4ae7-aedb-4a0e2cf31f98",
+      "name": "Get a file",
+      "webhookId": "9bd0d110-ab72-4ecb-8964-c7ac5ef99b8b",
+      "credentials": {
+        "telegramApi": {
+          "id": "GYnnALcjKspkzfGO",
+          "name": "Telegram account 2150"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        -240
+      ],
+      "id": "12eec420-b557-4323-bf1f-778f32e1a52f",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "B6nYtX1ffy5rFqxE",
+          "name": "OpenAI account 901"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Учёт расходов: записывает новые траты и показывает отчёт по расходам. Передавай в query полный текст запроса пользователя без изменений",
+        "workflowId": {
+          "__rl": true,
+          "value": "ajfl4YwblaIXLEGC",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ajfl4YwblaIXLEGC",
+          "cachedResultName": "Finance Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Полный текст запроса пользователя про расходы', 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -208
+      ],
+      "id": "b3405228-23a3-48a0-8c51-964b27c3fbaa",
+      "name": "Finance_Agent"
+    },
+    {
+      "parameters": {
+        "description": "Используй этот инструмент для создания, просмотра, обновления или удаления задач в Google Tasks. Передавай в query полный запрос пользователя с названием задачи, сроком и приоритетом.",
+        "workflowId": {
+          "__rl": true,
+          "value": "0GNJGkLAHNuPvJJd",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/0GNJGkLAHNuPvJJd",
+          "cachedResultName": "Task Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -64
+      ],
+      "id": "33dd6fa1-78ea-44f2-ae9e-b1c33689cd16",
+      "name": "Call 'Task Agent'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2d4e42a6-7183-4d5d-954e-a21dd2bef064",
+              "leftValue": "={{ $('AI Agent').item.json.output }}",
+              "rightValue": "[URGENT_TASK:",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        -672
+      ],
+      "id": "0574f39a-68e7-4cbd-9aae-c2796b802dd3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Создана срочная задача: {{ $('AI Agent').item.json.output.match(/\\[URGENT_TASK:\\s*(.*?)\\]/)?.[1] }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -768
+      ],
+      "id": "53b8374f-49e1-4543-a811-2a6ccca3aca7",
+      "name": "Send a text message",
+      "webhookId": "f889a202-0f51-4eae-ab39-95ede06539cd",
+      "credentials": {
+        "telegramApi": {
+          "id": "GYnnALcjKspkzfGO",
+          "name": "Telegram account 2150"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "MapSearch",
+        "operation": "search",
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawlTool",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -208
+      ],
+      "id": "e446ffab-1db7-47c9-8663-0a84c9bde49c",
+      "name": "/search in Firecrawl",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "qU9omZdDVkvkBVjT",
+          "name": "Firecrawl account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -800,
+        -576
+      ],
+      "id": "afa894cd-34e7-4e38-a671-19213a90ba2b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { topic: \"Marvel новости кино и сериалов\" } },\n  { json: { topic: \"DC новости кино и сериалов\" } },\n  { json: { topic: \"RuneScape Dragonwilds news updates\" } },\n  { json: { topic: \"Marvel Rivals news updates patch\" } },\n  { json: { topic: \"Artificial Intelligence AI latest news\" } },\n  { json: { topic: \"n8n workflow automation updates news\" } }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -528,
+        -576
+      ],
+      "id": "16a948ec-dd8e-4f34-8851-21ef41a6e57e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "959857b9-c5e0-43e2-9c8e-a873904f8d84",
+              "name": "message.text",
+              "value": "=Найди в интернете через Firecrawl свежие новости по каждой из этих тем и составь единый утренний дайджест на русском языке со ссылками:\n{{ $('Code in JavaScript').all().map((item, i) => `${i + 1}. ${item.json.topic}`).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -320,
+        -576
+      ],
+      "id": "95cf8f6f-2bb1-4e47-960d-85e4d383589b",
+      "name": "Edit Fields1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openrouter/free",
+          "mode": "list",
+          "cachedResultName": "openrouter/free"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "5ce48b84-5983-4a41-9526-5d8706d438f2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "fsEelesDvsPdci5v",
+          "name": "OpenAI account 991"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "b43317f7-3444-4f7d-8b2d-7b20fa28cadc",
+      "name": "Upload file in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0zAfYpHMZS2giLK9",
+          "name": "Google Drive account 494"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OnError",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Protect from Fool's",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance_Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Task Agent'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Success": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "/search in Firecrawl": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b181bd70-f76d-48a7-a0ca-0ec2e7dbf79b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4300700b5a89163b88ad6a908ff9e3076c705e8b03a3f40f03ff2f29f7e4289"
+  },
+  "nodeGroups": [],
+  "id": "xAiqMZ0IPG1NLorV",
+  "tags": []
+}
